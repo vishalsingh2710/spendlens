@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpendLens</title>
+<style>
+body{font-family:system-ui;max-width:900px;margin:24px auto;padding:0 16px;background:#0f1115;color:#e6e6e6}
+textarea{width:100%;height:110px;background:#181b22;color:#e6e6e6;border:1px solid #333;border-radius:8px;padding:8px}
+button{background:#e63946;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;margin:6px 6px 6px 0}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:6px;border-bottom:1px solid #2a2d35;text-align:left;font-size:14px}
+.accepted{color:#4ade80}.needs_review{color:#fbbf24}.duplicate{color:#60a5fa}.rejected{color:#f87171}
+small{color:#9ca3af}
+</style></head><body>
+<h2>SpendLens <small>screenshot → ledger, with a review queue</small></h2>
+<textarea id="t" placeholder="Paste OCR text of a payment screenshot..."></textarea><br>
+<button onclick="send()">Ingest text</button>
+<input type="file" id="f" accept="image/*"><button onclick="sendImg()">Ingest image</button>
+<h3>Summary</h3><pre id="s"></pre>
+<h3>Transactions</h3>
+<table><thead><tr><th>#</th><th>Amount</th><th>Merchant</th><th>Date</th><th>Category</th><th>Status</th><th>Why</th><th></th></tr></thead><tbody id="b"></tbody></table>
+<script>
+async function load(){
+  const r=await (await fetch('/txns')).json();
+  document.getElementById('b').innerHTML=r.map(t=>`<tr><td>${t.id}</td><td>₹${t.amount??'-'}</td><td>${t.merchant??'-'}</td><td>${t.txn_date??'-'}</td><td>${t.category}</td><td class="${t.status}">${t.status}</td><td><small>${t.reasons.join('; ')}</small></td><td>${t.status==='needs_review'?`<button onclick="fix(${t.id})">Fix</button>`:''}</td></tr>`).join('');
+  document.getElementById('s').textContent=JSON.stringify(await (await fetch('/summary')).json(),null,2);
+}
+async function send(){await fetch('/ingest/text',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t.value})});t.value='';load()}
+async function sendImg(){const fd=new FormData();fd.append('file',f.files[0]);await fetch('/ingest/image',{method:'POST',body:fd});load()}
+async function fix(id){const c=prompt('Category?');const m=prompt('Merchant? (blank = keep)');
+  await fetch(`/txns/${id}/review`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({category:c||null,merchant:m||null})});load()}
+load();
+</script></body></html>
