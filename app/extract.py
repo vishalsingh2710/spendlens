@@ -69,7 +69,12 @@ class TextExtractor:
         amount = amounts[0] if amounts else None
 
         m = MERCHANT_RE.search(text)
-        merchant = m.group(1).strip().split("\n")[0].strip(" .") if m else None
+        merchant = None
+        if m:
+            merchant = m.group(1).split("\n")[0]
+            # cut trailing noise like "UPI Ref ...", "on <date>", "Ref No", "UTR"
+            merchant = re.split(r"\b(?:upi|ref|utr|on|via|txn|transaction)\b", merchant, flags=re.I)[0]
+            merchant = merchant.strip(" .-") or None
         utr = UTR_RE.search(text)
         app = next((v for k, v in APP_HINTS.items() if k in low), None)
         direction = "credit" if re.search(r"received|credited|refund", low) else "debit"

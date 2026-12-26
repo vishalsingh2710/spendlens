@@ -10,7 +10,7 @@ Built for the Build at Damco challenge (Track A). Design details and tradeoffs: 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload      # open http://127.0.0.1:8000
-pytest -q                          # 9 tests
+pytest -q                          # 10 tests
 ```
 
 Optional: `export ANTHROPIC_API_KEY=...` enables image uploads via a vision LLM. Without it, the offline regex extractor handles pasted text, so everything is demoable for free.

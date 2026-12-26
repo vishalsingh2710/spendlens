@@ -27,6 +27,10 @@ def test_extract_phonepe():
     assert r.txn_date == date(2026, 12, 12) and r.confidence >= 0.9
 
 
+def test_sms_merchant_trimmed():
+    assert TextExtractor().extract(SMS).merchant == "SWIGGY"
+
+
 def test_missing_amount_rejected():
     assert validate(RawTxn(merchant="x"))[0] is Status.REJECTED
 
